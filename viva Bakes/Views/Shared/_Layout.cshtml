@@ -1,0 +1,391 @@
+@{
+    var branchSlug = ViewBag.BranchSlug as string;
+    var branchName = ViewBag.BranchName as string;
+    var storeName = ViewBag.StoreName as string ?? branchName;
+    var branchLocation = ViewBag.BranchLocation as string;
+    var branchAddress = ViewBag.BranchAddress as string;
+    var branchPhone = ViewBag.BranchPhone as string;
+    var branchHours = ViewBag.BranchHours as string;
+    var branchEmail = ViewBag.BranchEmail as string;
+    var aboutDescription = ViewBag.AboutDescription as string;
+    var aboutStory = ViewBag.AboutStory as string;
+    var allBranches = ViewBag.AllBranches as IReadOnlyCollection<viva_Bakes.Models.BranchInfo>;
+    var isBranchSite = !string.IsNullOrEmpty(branchSlug);
+    var siteTitle = isBranchSite ? $"{ViewData["Title"]} - {storeName}" : $"{ViewData["Title"]} - Viva Bakes";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@siteTitle</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Custom Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/viva_Bakes.styles.css" asp-append-version="true" />
+</head>
+<body data-branch="@branchSlug">
+    @if (isBranchSite)
+    {
+    <!-- Premium Intro Animation Overlay -->
+    <div id="intro-overlay">
+        <div class="intro-logo-wrapper">
+            <div class="intro-logo-glow"></div>
+            <div class="intro-coin-stage" aria-hidden="true">
+                <div class="intro-coin">
+                    <div class="logo-container intro-coin-face" style="width: 200px; height: 200px;">
+                        <img src="/images/logo.jpg" alt="Viva Bakes Logo" class="logo-cropped" style="width: 200px; height: 200px;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="intro-subtitle">@(storeName?.ToUpperInvariant())</div>
+        <div class="intro-spinner"></div>
+    </div>
+    }
+
+    <!-- Navigation Header -->
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-premium">
+            <div class="container">
+                @if (isBranchSite)
+                {
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug">
+                    <div class="logo-container me-2" style="width: 44px; height: 44px;">
+                        <img src="/images/logo.jpg" alt="Viva Bakes Logo" class="logo-cropped" style="width: 44px; height: 44px;" />
+                    </div>
+                    <span class="d-none d-md-inline">@storeName</span>
+                    <span class="d-md-none">VIVA</span>
+                </a>
+                }
+                else
+                {
+                <a class="navbar-brand" asp-controller="Branch" asp-action="Index">
+                    <div class="logo-container me-2" style="width: 44px; height: 44px;">
+                        <img src="/images/logo.jpg" alt="Viva Bakes Logo" class="logo-cropped" style="width: 44px; height: 44px;" />
+                    </div>
+                    <span>VIVA</span>&nbsp;BAKES
+                </a>
+                }
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" 
+                        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation" style="border-color: rgba(212,175,55,0.4);">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+                        @if (isBranchSite)
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug">Menu</a>
+                        </li>
+                        <li class="nav-item navbar-search-wrap ms-lg-1 me-lg-1">
+                            <form class="navbar-product-search d-flex" method="get" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug" role="search">
+                                <input type="search" name="q" class="form-control form-control-sm" placeholder="Search products..." value="@Context.Request.Query["q"]" aria-label="Search products" />
+                                <button type="submit" class="btn btn-outline-gold btn-sm ms-1 flex-shrink-0" title="Search products">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </form>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug" asp-fragment="about-us">About Us</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug" asp-fragment="contact-us">Contact</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-shop me-1"></i>Branches
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border border-secondary">
+                                @if (allBranches != null)
+                                {
+                                    @foreach (var b in allBranches)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item @(b.Slug == branchSlug ? "active" : "")" asp-controller="Home" asp-action="Index" asp-route-branch="@b.Slug">@b.DisplayName <span class="text-muted">(@b.LocationLabel)</span></a>
+                                        </li>
+                                    }
+                                }
+                                <li><hr class="dropdown-divider border-secondary" /></li>
+                                <li><a class="dropdown-item" asp-controller="Branch" asp-action="Index">All branches</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="TrackOrders" asp-route-branch="@branchSlug">
+                                <i class="bi bi-truck me-1"></i>Track Order
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2 me-lg-2">
+                            <a class="btn btn-outline-gold position-relative py-2 px-3 d-flex align-items-center" asp-controller="Home" asp-action="Cart" asp-route-branch="@branchSlug">
+                                <i class="bi bi-bag-heart-fill me-2"></i>Cart
+                                <span class="cart-floating-badge" id="cart-badge-count">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-gold py-2 px-3" asp-controller="Admin" asp-action="Login" asp-route-branch="@branchSlug">
+                                <i class="bi bi-shield-lock-fill me-1"></i>Admin
+                            </a>
+                        </li>
+                        }
+                        else
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Branch" asp-action="Index">Choose branch</a>
+                        </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    @if (isBranchSite)
+    {
+    <!-- Footer -->
+    <footer class="footer-premium">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="logo-container me-2" style="width: 50px; height: 50px;">
+                            <img src="/images/logo.jpg" alt="Viva Bakes Logo" class="logo-cropped" style="width: 50px; height: 50px;" />
+                        </div>
+                        <h4 class="m-0 font-cinzel text-gold-color" style="letter-spacing: 1.5px;">@storeName</h4>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(aboutDescription))
+                    {
+                        <p class="branch-footer-text mb-3">@aboutDescription</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(aboutStory))
+                    {
+                        <p class="branch-footer-text-secondary mb-0">@aboutStory</p>
+                    }
+                    <div class="mt-4">
+                        <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-icon"><i class="bi bi-pinterest"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h5>Explore</h5>
+                    <ul class="list-unstyled">
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug">Home</a></li>
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug">Gourmet Menu</a></li>
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug" asp-fragment="about-us">Our Story</a></li>
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Index" asp-route-branch="@branchSlug" asp-fragment="contact-us">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5>Gourmet Selection</h5>
+                    <ul class="list-unstyled">
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug" asp-route-category="cat-pastries">Gold-Leaf Pastries</a></li>
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug" asp-route-category="cat-cakes">Imperial Cakes</a></li>
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug" asp-route-category="cat-breads">Artisanal Breads</a></li>
+                        <li><a class="footer-link" asp-controller="Home" asp-action="Menu" asp-route-branch="@branchSlug" asp-route-category="cat-cookies">Gourmet Treats</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="branch-footer-heading">Visit this shop</h5>
+                    @if (!string.IsNullOrWhiteSpace(branchHours))
+                    {
+                        <div class="mb-3">
+                            <span class="branch-footer-label d-block"><i class="bi bi-clock-fill text-gold-color me-1"></i>Opening hours</span>
+                            <span class="branch-footer-text d-block">@branchHours</span>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(branchAddress))
+                    {
+                        <div class="mb-3">
+                            <span class="branch-footer-label d-block"><i class="bi bi-geo-alt-fill text-gold-color me-1"></i>Shop address</span>
+                            <span class="branch-footer-text d-block">@branchAddress</span>
+                            @if (!string.IsNullOrWhiteSpace(branchLocation))
+                            {
+                                <span class="branch-footer-text-secondary d-block small mt-1">@branchLocation, Kerala</span>
+                            }
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(branchPhone))
+                    {
+                        <div class="mb-3">
+                            <span class="branch-footer-label d-block"><i class="bi bi-telephone-fill text-gold-color me-1"></i>Phone</span>
+                            <a class="branch-footer-text d-block text-decoration-none" href="tel:@branchPhone">@branchPhone</a>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(branchEmail))
+                    {
+                        <div class="mb-0">
+                            <span class="branch-footer-label d-block"><i class="bi bi-envelope-fill text-gold-color me-1"></i>Email</span>
+                            <a class="branch-footer-text d-block text-decoration-none" href="mailto:@branchEmail">@branchEmail</a>
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-5 pt-3 text-center" style="border-color: rgba(212,175,55,0.15) !important;">
+                <p class="mb-0 branch-footer-text-secondary">&copy; @DateTime.Now.Year - @storeName - Baked with Love. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    }
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Vanilla Javascript Premium Cart System -->
+    <script>
+        // Setup local storage cart manager
+        const CartManager = {
+            getStorageKey() {
+                const branch = document.body.dataset.branch;
+                return branch ? `viva_cart_${branch}` : 'viva_cart';
+            },
+            getCart() {
+                const cart = localStorage.getItem(this.getStorageKey());
+                return cart ? JSON.parse(cart) : [];
+            },
+            saveCart(cart) {
+                localStorage.setItem(this.getStorageKey(), JSON.stringify(cart));
+                this.updateBadge();
+                // Dispatch event for components
+                window.dispatchEvent(new Event('cart-updated'));
+            },
+            addToCart(product) {
+                const cart = this.getCart();
+                const existing = cart.find(item => item.productId === product.productId);
+                if (existing) {
+                    existing.quantity += parseInt(product.quantity || 1);
+                } else {
+                    cart.push({
+                        productId: product.productId,
+                        productName: product.productName,
+                        price: parseFloat(product.price),
+                        imageUrl: product.imageUrl,
+                        quantity: parseInt(product.quantity || 1)
+                    });
+                }
+                this.saveCart(cart);
+                this.showToast(product.productName + " added to your cart!");
+            },
+            updateQuantity(productId, quantity) {
+                let cart = this.getCart();
+                const item = cart.find(item => item.productId === productId);
+                if (item) {
+                    item.quantity = parseInt(quantity);
+                    if (item.quantity <= 0) {
+                        cart = cart.filter(i => i.productId !== productId);
+                    }
+                    this.saveCart(cart);
+                }
+            },
+            removeFromCart(productId) {
+                let cart = this.getCart();
+                cart = cart.filter(i => i.productId !== productId);
+                this.saveCart(cart);
+                this.showToast("Item removed from cart.");
+            },
+            clearCart() {
+                localStorage.removeItem(this.getStorageKey());
+                localStorage.removeItem('viva_cart');
+                this.updateBadge();
+                window.dispatchEvent(new Event('cart-updated'));
+            },
+            updateBadge() {
+                const cart = this.getCart();
+                const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+                const badge = document.getElementById('cart-badge-count');
+                if (badge) {
+                    badge.innerText = count;
+                }
+            },
+            showToast(message) {
+                // Create elegant gold-black toast dynamically
+                let container = document.getElementById('toast-container-viva');
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = 'toast-container-viva';
+                    container.style.position = 'fixed';
+                    container.style.bottom = '20px';
+                    container.style.right = '20px';
+                    container.style.zIndex = '99999';
+                    document.body.appendChild(container);
+                }
+                
+                const toast = document.createElement('div');
+                toast.style.background = '#151515';
+                toast.style.color = '#f5f5f5';
+                toast.style.border = '1px solid #d4af37';
+                toast.style.boxShadow = '0 0 15px rgba(212,175,55,0.3)';
+                toast.style.padding = '12px 24px';
+                toast.style.borderRadius = '4px';
+                toast.style.marginBottom = '10px';
+                toast.style.fontFamily = 'Montserrat, sans-serif';
+                toast.style.fontSize = '0.9rem';
+                toast.style.display = 'flex';
+                toast.style.alignItems = 'center';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                toast.style.transition = 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+                
+                toast.innerHTML = `<i class="bi bi-check2-circle text-gold-color me-2" style="font-size: 1.1rem;"></i> <span>${message}</span>`;
+                container.appendChild(toast);
+                
+                // Trigger transitions
+                setTimeout(() => {
+                    toast.style.opacity = '1';
+                    toast.style.transform = 'translateY(0)';
+                }, 50);
+                
+                // Dismiss after 3s
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 300);
+                }, 3000);
+            }
+        };
+
+        // Run cart badge sync and intro animation handler on startup
+        document.addEventListener("DOMContentLoaded", function () {
+            CartManager.updateBadge();
+
+            // Intro animation check
+            const intro = document.getElementById("intro-overlay");
+            if (intro) {
+                // To enhance developer check, we only skip if they recently loaded pages. 
+                // Let's check sessionStorage for "intro_played"
+                const introKey = "viva_intro_played_" + (document.body.dataset.branch || "default");
+                if (sessionStorage.getItem(introKey)) {
+                    intro.style.display = "none";
+                } else {
+                    document.body.style.overflow = "hidden";
+                    setTimeout(function () {
+                        intro.classList.add("fade-out");
+                        document.body.style.overflow = "auto";
+                        sessionStorage.setItem(introKey, "true");
+                        setTimeout(function() {
+                            intro.remove();
+                        }, 800);
+                    }, 3500); // coin spin + subtitle, then fade out
+                }
+            }
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

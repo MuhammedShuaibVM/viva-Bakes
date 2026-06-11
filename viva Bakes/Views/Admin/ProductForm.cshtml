@@ -1,0 +1,140 @@
+@model viva_Bakes.Models.Product
+@{
+    ViewData["Title"] = string.IsNullOrEmpty(Model.Id) ? "Create Product" : "Edit Product";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 admin-sidebar d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pb-3" style="border-bottom: var(--border-gold);">
+                    <h5 class="font-cinzel text-gold-color mb-0" style="letter-spacing:1px;">@(ViewBag.StoreName ?? "VIVA BAKES")</h5>
+                    <span class="admin-sidebar-subtitle">@ViewBag.BranchLocation — Admin</span>
+                </div>
+                
+                <nav class="d-flex flex-column gap-1">
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Dashboard">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Orders">
+                        <i class="bi bi-bag-check-fill"></i>Orders
+                    </a>
+                    <a class="admin-sidebar-link active" asp-controller="Admin" asp-action="Products">
+                        <i class="bi bi-egg-fried"></i>Products
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Categories">
+                        <i class="bi bi-tags-fill"></i>Categories
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="About">
+                        <i class="bi bi-info-circle-fill"></i>Store About
+                    </a>
+                </nav>
+            </div>
+            
+            <a class="btn btn-outline-danger w-100 mt-4 border-0 text-start admin-sidebar-link" asp-controller="Admin" asp-action="Logout" style="background:rgba(231,76,60,0.05); color:#e74c3c;">
+                <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+            </a>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="col-md-9 col-lg-10 p-5" style="background-color: var(--bg-dark); min-height: calc(100vh - 75px);">
+
+            @await Html.PartialAsync("_AdminBranchBar")
+            
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                <div>
+                    <h2 class="font-cinzel text-light mb-1">@ViewData["Title"]</h2>
+                    <span class="text-muted">Define the gourmet recipe profile and storefront status.</span>
+                </div>
+                <a class="btn btn-outline-gold py-2 px-3 font-cinzel" asp-controller="Admin" asp-action="Products">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Products
+                </a>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="p-4" style="background: var(--bg-card); border: var(--border-gold); border-radius: 10px;">
+                        
+                        <form method="POST" asp-controller="Admin" asp-action="SaveProduct" enctype="multipart/form-data">
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="ImageUrl" />
+
+                            <div class="mb-3">
+                                <label asp-for="Name" class="form-label admin-form-label">Product Name *</label>
+                                <input type="text" class="form-control admin-form-input" asp-for="Name" required placeholder="e.g. Imperial Belgian Éclair" />
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label asp-for="CategoryId" class="form-label admin-form-label">Category *</label>
+                                    <select class="form-select admin-form-input" asp-for="CategoryId" required>
+                                        <option value="">-- Select Category --</option>
+                                        @foreach (var cat in categories)
+                                        {
+                                            <option value="@cat.Id">@cat.Name</option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Price" class="form-label admin-form-label">Unit Price (₹) *</label>
+                                    <input type="number" class="form-control admin-form-input" asp-for="Price" step="0.01" min="0.10" required placeholder="e.g. 150.00" />
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Description" class="form-label admin-form-label">Menu Description *</label>
+                                <textarea class="form-control admin-form-input" asp-for="Description" rows="3" required placeholder="e.g. Creamy vanilla filling coated in premium chocolate ganache dusted in fine edible gold leaf..."></textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label admin-form-label">Product Image File Upload (Optional)</label>
+                                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                                {
+                                    <div class="mb-2 d-flex align-items-center gap-3">
+                                        <img src="@Model.GetDisplayImageUrl()" alt="Preview" class="rounded border border-secondary" style="width: 80px; height: 80px; object-fit: cover;" />
+                                        <span class="text-muted small">Current image active</span>
+                                    </div>
+                                }
+                                <input type="file" class="form-control admin-form-input" id="imageFile" name="imageFile" accept="image/*" />
+                                <span class="text-muted small d-block mt-1">Select an image from your device to upload. If empty, the existing image or default style is kept.</span>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" asp-for="IsFeatured" />
+                                        <label class="form-check-label text-light" asp-for="IsFeatured">
+                                            Show on Home Page (Chef Special)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check mt-3">
+                                        <input class="form-check-input" type="checkbox" asp-for="IsAvailable" />
+                                        <label class="form-check-label text-light" asp-for="IsAvailable">
+                                            In Stock (Available for order)
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-3 justify-content-end pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                                <a class="btn btn-outline-gold py-2 px-4 font-cinzel" asp-controller="Admin" asp-action="Products">Cancel</a>
+                                <button type="submit" class="btn btn-gold py-2 px-5 font-cinzel">
+                                    <i class="bi bi-save-fill me-2"></i>Save Product
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

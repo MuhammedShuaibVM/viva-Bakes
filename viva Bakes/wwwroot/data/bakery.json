@@ -1,0 +1,232 @@
+{
+  "Categories": [
+    {
+      "Id": "cat-pastries",
+      "Name": "Gold-Leaf Pastries",
+      "Description": "Crisp, flaky, and buttery French croissants and delicate puff pastries.",
+      "ImageUrl": "/images/uploaded/cat_6d3b847f.png"
+    },
+    {
+      "Id": "cat-cakes",
+      "Name": "Imperial Cakes",
+      "Description": "Luxurious, multi-layered gourmet cakes adorned with fine chocolate and edible gold.",
+      "ImageUrl": "/images/cat_cake.jpg"
+    },
+    {
+      "Id": "cat-breads",
+      "Name": "Artisanal Breads",
+      "Description": "Stone-baked, slow-fermented sourdoughs and rich, buttery brioche loaves.",
+      "ImageUrl": "/images/uploaded/cat_5c803fc0.png"
+    },
+    {
+      "Id": "cat-cookies",
+      "Name": "Gourmet Treats",
+      "Description": "Exquisite French macarons, chocolate truffles, and high-end cookies.",
+      "ImageUrl": "/images/cat_treat.jpg"
+    },
+    {
+      "Id": "cat-1722262d",
+      "Name": "pufzz",
+      "Description": "egg pufz",
+      "ImageUrl": "/images/uploaded/cat_780825f1.png"
+    }
+  ],
+  "Products": [
+    {
+      "Id": "prod-croissant",
+      "Name": "Signature Golden Croissant",
+      "Description": "Our legendary French-style croissant, meticulously layered with premium Normandy butter, baked to a beautiful crispy golden crust and a soft, airy honeycomb interior.",
+      "Price": 4.50,
+      "CategoryId": "cat-pastries",
+      "ImageUrl": "/images/uploaded/prod_586c483c.png",
+      "IsFeatured": true,
+      "IsAvailable": true
+    },
+    {
+      "Id": "prod-truffle",
+      "Name": "Royal Gold Chocolate Truffle Cake",
+      "Description": "Decadent dark chocolate sponge layered with 70% Belgian chocolate ganache, draped in silk chocolate glaze and adorned with delicate 24-karat edible gold leaves.",
+      "Price": 48.00,
+      "CategoryId": "cat-cakes",
+      "ImageUrl": "/images/uploaded/prod_f26f7b65.png",
+      "IsFeatured": true,
+      "IsAvailable": true
+    },
+    {
+      "Id": "prod-macarons",
+      "Name": "Golden Honey French Macarons",
+      "Description": "A luxurious box of six crisp, melt-in-your-mouth macarons filled with organic wild honey ganache and hand-dusted with shimmering gold glitter.",
+      "Price": 14.00,
+      "CategoryId": "cat-cookies",
+      "ImageUrl": "/images/prod_macarons.jpg",
+      "IsFeatured": true,
+      "IsAvailable": true
+    },
+    {
+      "Id": "prod-sourdough",
+      "Name": "36-Hour Artisanal Sourdough",
+      "Description": "Slow-fermented for 36 hours and stone-baked, yielding an open, airy crumb, subtle sour complexity, and a beautifully caramelized deep golden crust.",
+      "Price": 8.50,
+      "CategoryId": "cat-breads",
+      "ImageUrl": "/images/prod_sourdough.jpg",
+      "IsFeatured": false,
+      "IsAvailable": true
+    },
+    {
+      "Id": "prod-brioche",
+      "Name": "Honey-Glazed Brioche Crown",
+      "Description": "A decadent, light-as-air brioche baked with organic free-range eggs, glazed with raw local honey, and topped with pearl sugar.",
+      "Price": 9.50,
+      "CategoryId": "cat-breads",
+      "ImageUrl": "/images/prod_brioche.jpg",
+      "IsFeatured": true,
+      "IsAvailable": true
+    },
+    {
+      "Id": "prod-eclair",
+      "Name": "Imperial Chocolate \u00C9clair",
+      "Description": "Perfect choux pastry shells packed with vanilla bean pastry cream, coated in glossy dark chocolate ganache, and topped with delicate gold chocolate crisps.",
+      "Price": 6.50,
+      "CategoryId": "cat-pastries",
+      "ImageUrl": "/images/uploaded/prod_b929c6ae.png",
+      "IsFeatured": true,
+      "IsAvailable": true
+    },
+    {
+      "Id": "prod-c072ec0a",
+      "Name": "sooper pufz",
+      "Description": "eggssss",
+      "Price": 35,
+      "CategoryId": "cat-1722262d",
+      "ImageUrl": "/images/uploaded/prod_8adeeb8f.png",
+      "IsFeatured": false,
+      "IsAvailable": true
+    }
+  ],
+  "About": {
+    "StoreName": "Viva Bakes \u0026 Cafe",
+    "Title": "Baked With Gold \u0026 Love",
+    "Description": "Experience a symphony of luxurious flavours. Our boutique bakery crafts artisanal pastries, gourmet cakes, and rustic sourdoughs draped in pure elegance.",
+    "Story": "At Viva Bakes \u0026 Cafe, we believe baking is an art form. Founded in 2020, our master bakers combine centuries-old French techniques with premium, ethically-sourced ingredients. From our 36-hour slow-fermented sourdoughs to our signature gold-leaf truffles, every creation is hand-crafted to absolute perfection for the discerning palate.",
+    "Hours": "Monday - Sunday: 7:00 AM - 9:00 PM",
+    "Address": "777 Golden Grain Boulevard, Suite A, Bakeshop District",
+    "Phone": "\u002B1 (555) 777-BAKE",
+    "Email": "concierge@vivabakes.com",
+    "HeroImageUrl": "/images/uploaded/hero_bbd2642f.png",
+    "StoryImageUrl": ""
+  },
+  "Orders": [
+    {
+      "Id": "VIVA-260526-A79D",
+      "CustomerName": "MUHAMMED SHUAIB VM",
+      "CustomerPhone": "8089069427",
+      "CustomerEmail": "shuaibmuhammed12345@gmail.com",
+      "CustomerAddress": "Store Pickup",
+      "Notes": "dtjtyjytfj",
+      "OrderDate": "2026-05-26T18:49:47.8833259+05:30",
+      "Status": "Completed",
+      "Items": [
+        {
+          "ProductId": "prod-croissant",
+          "ProductName": "Signature Golden Croissant",
+          "Quantity": 1,
+          "UnitPrice": 4.50,
+          "TotalPrice": 4.50
+        }
+      ],
+      "AdminReply": "Thank you for baking with us! We have received your order and will confirm it shortly.",
+      "TotalAmount": 4.50
+    },
+    {
+      "Id": "VIVA-260526-BACB",
+      "CustomerName": "MUHAMMED SHUAIB VM",
+      "CustomerPhone": "8089069427",
+      "CustomerEmail": "shuaibmuhammed12345@gmail.com",
+      "CustomerAddress": "Store Pickup",
+      "Notes": "tdytdty",
+      "OrderDate": "2026-05-26T19:17:38.4936714+05:30",
+      "Status": "Cancelled",
+      "Items": [
+        {
+          "ProductId": "prod-c072ec0a",
+          "ProductName": "sooper pufz",
+          "Quantity": 2,
+          "UnitPrice": 35,
+          "TotalPrice": 70
+        }
+      ],
+      "AdminReply": "Thank you for baking with us! We have received your order and will confirm it shortly.",
+      "TotalAmount": 70
+    },
+    {
+      "Id": "VIVA-260526-EA17",
+      "CustomerName": "MUHAMMED SHUAIB VM",
+      "CustomerPhone": "8089069427",
+      "CustomerEmail": "shuaibmuhammed12345@gmail.com",
+      "CustomerAddress": "Store Pickup",
+      "Notes": "ffbdb",
+      "OrderDate": "2026-05-26T19:58:24.2596693+05:30",
+      "Status": "Cancelled",
+      "Items": [
+        {
+          "ProductId": "prod-croissant",
+          "ProductName": "Signature Golden Croissant",
+          "Quantity": 1,
+          "UnitPrice": 4.50,
+          "TotalPrice": 4.50
+        },
+        {
+          "ProductId": "prod-truffle",
+          "ProductName": "Royal Gold Chocolate Truffle Cake",
+          "Quantity": 5,
+          "UnitPrice": 48.00,
+          "TotalPrice": 240.00
+        }
+      ],
+      "AdminReply": "Thank you for baking with us! We have received your order and will confirm it shortly.",
+      "TotalAmount": 244.50
+    },
+    {
+      "Id": "VIVA-260526-2DE1",
+      "CustomerName": "MUHAMMED SHUAIB VM",
+      "CustomerPhone": "8089069427",
+      "CustomerEmail": "shuaibmuhammed12345@gmail.com",
+      "CustomerAddress": "Store Pickup",
+      "Notes": "sdsAca",
+      "OrderDate": "2026-05-26T20:08:08.2786919+05:30",
+      "Status": "Completed",
+      "Items": [
+        {
+          "ProductId": "prod-truffle",
+          "ProductName": "Royal Gold Chocolate Truffle Cake",
+          "Quantity": 1,
+          "UnitPrice": 48.00,
+          "TotalPrice": 48.00
+        }
+      ],
+      "AdminReply": "Thank you for baking with us! We have received your order and will confirm it shortly.",
+      "TotalAmount": 48.00
+    },
+    {
+      "Id": "VIVA-260526-29D0",
+      "CustomerName": "MUHAMMED SHUAIB VM",
+      "CustomerPhone": "8089069427",
+      "CustomerEmail": "shuaibmuhammed12345@gmail.com",
+      "CustomerAddress": "Store Pickup",
+      "Notes": "",
+      "OrderDate": "2026-05-26T20:13:48.9247025+05:30",
+      "Status": "Cancelled",
+      "Items": [
+        {
+          "ProductId": "prod-truffle",
+          "ProductName": "Royal Gold Chocolate Truffle Cake",
+          "Quantity": 1,
+          "UnitPrice": 48.00,
+          "TotalPrice": 48.00
+        }
+      ],
+      "AdminReply": "Thank you for baking with us! We have received your order and will confirm it shortly.",
+      "TotalAmount": 48.00
+    }
+  ]
+}

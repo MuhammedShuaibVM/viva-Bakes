@@ -1,0 +1,199 @@
+@model viva_Bakes.Models.Order
+@{
+    ViewData["Title"] = "Order Status Tracker";
+    
+    // Determine active steps based on Order Status
+    int activeStep = 1; // 1: Placed, 2: Confirmed, 3: Baking, 4: Delivered/Ready
+    string progressWidth = "0%";
+    
+    switch (Model.Status.ToLower())
+    {
+        case "pending":
+            activeStep = 1;
+            progressWidth = "12.5%";
+            break;
+        case "confirmed":
+            activeStep = 2;
+            progressWidth = "37.5%";
+            break;
+        case "preparing":
+        case "ready":
+            activeStep = 3;
+            progressWidth = "62.5%";
+            break;
+        case "completed":
+            activeStep = 4;
+            progressWidth = "100%";
+            break;
+        case "cancelled":
+            activeStep = 0;
+            progressWidth = "0%";
+            break;
+    }
+}
+
+<!-- Auto-refresh page every 20 seconds to get real-time admin status updates -->
+@section Scripts {
+    <script>
+        (function () {
+            if (typeof CartManager !== 'undefined') {
+                CartManager.clearCart();
+            }
+
+            const branch = document.body.dataset.branch;
+            const orderId = '@Model.Id';
+            const phone = '@(ViewBag.TrackedPhone ?? Model.CustomerPhone)';
+            if (branch && orderId && phone) {
+                localStorage.setItem('viva_last_order_' + branch, orderId);
+                localStorage.setItem('viva_last_phone_' + branch, phone);
+            }
+        })();
+
+        setTimeout(function () {
+            window.location.reload();
+        }, 20000);
+    </script>
+}
+
+<!-- Banner -->
+<section class="py-5 text-center" style="background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover; border-bottom: var(--border-gold);">
+    <div class="container py-3">
+        <h1 class="font-cinzel text-gold-color" style="letter-spacing: 2px;">Order Status Tracker</h1>
+        <p class="text-light small mb-2">Order Ref: <strong>@Model.Id</strong></p>
+        <a class="btn btn-outline-gold btn-sm font-cinzel" asp-action="TrackOrders">
+            <i class="bi bi-search me-1"></i>Find another order
+        </a>
+    </div>
+</section>
+
+<!-- Content -->
+<section class="py-5" style="background-color: var(--bg-dark);">
+    <div class="container">
+        
+        <div class="row g-5">
+            
+            <!-- Left: Live Tracker & Chef Reply -->
+            <div class="col-lg-8">
+                
+                @if (Model.Status.ToLower() == "cancelled")
+                {
+                    <div class="alert alert-danger bg-dark text-danger border-danger p-4 mb-4" style="border-radius: 8px;">
+                        <h4 class="font-cinzel"><i class="bi bi-x-circle-fill me-2"></i>Order Cancelled</h4>
+                        <p class="mb-0 mt-2">This order has been marked as cancelled. If you believe this is an error, please call us directly at <strong>+1 (555) 777-BAKE</strong>.</p>
+                    </div>
+                }
+                else
+                {
+                    <!-- Premium Step Tracker -->
+                    <div class="tracker-container">
+                        <h3 class="font-cinzel text-gold-color mb-5 text-center">Baking Progress Tracker</h3>
+                        
+                        <div class="tracker-steps">
+                            <!-- Progress line -->
+                            <div class="tracker-progress-line" style="width: @progressWidth;"></div>
+                            
+                            <!-- Step 1: Placed -->
+                            <div class="tracker-step @(activeStep >= 1 ? "completed" : "") @(activeStep == 1 ? "active" : "")">
+                                <div class="tracker-icon"><i class="bi bi-receipt"></i></div>
+                                <div class="tracker-label">Placed</div>
+                            </div>
+                            
+                            <!-- Step 2: Confirmed -->
+                            <div class="tracker-step @(activeStep >= 2 ? "completed" : "") @(activeStep == 2 ? "active" : "")">
+                                <div class="tracker-icon"><i class="bi bi-check2-circle"></i></div>
+                                <div class="tracker-label">Confirmed</div>
+                            </div>
+                            
+                            <!-- Step 3: Baking -->
+                            <div class="tracker-step @(activeStep >= 3 ? "completed" : "") @(activeStep == 3 ? "active" : "")">
+                                <div class="tracker-icon"><i class="bi bi-fire"></i></div>
+                                <div class="tracker-label">In Oven</div>
+                            </div>
+                            
+                            <!-- Step 4: Ready -->
+                            <div class="tracker-step @(activeStep >= 4 ? "completed" : "") @(activeStep == 4 ? "active" : "")">
+                                <div class="tracker-icon"><i class="bi bi-gift-fill"></i></div>
+                                <div class="tracker-label">Ready / Sent</div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-3">
+                            <span class="order-track-meta"><i class="bi bi-info-circle me-1 text-gold-color"></i> This page refreshes every 20 seconds for live updates.</span>
+                        </div>
+                    </div>
+                }
+
+                <!-- Chef Reply Box -->
+                <div class="tracker-reply-box mt-4">
+                    <h5 class="font-cinzel text-gold-color mb-3"><i class="bi bi-chat-left-quote-fill me-2"></i>Chef's Update & Notes:</h5>
+                    <p class="mb-0 text-light fs-5 italic-style" style="font-style: italic; font-weight: 300;">
+                        "@(string.IsNullOrEmpty(Model.AdminReply) ? "Our bakers are preparing your order. Stay tuned!" : Model.AdminReply)"
+                    </p>
+                </div>
+
+                @if (Model.Status.ToLower() == "pending")
+                {
+                    <form asp-action="CancelOrder" method="post" class="mt-3">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-outline-danger font-cinzel">
+                            <i class="bi bi-x-circle me-1"></i>Cancel order
+                        </button>
+                    </form>
+                }
+            </div>
+
+            <!-- Right: Receipt Details -->
+            <div class="col-lg-4">
+                <div class="p-4" style="background: var(--bg-card); border: var(--border-gold); border-radius: 10px;">
+                    <h3 class="font-cinzel text-gold-color mb-4 text-center">Receipt Details</h3>
+                    
+                    <div class="mb-3">
+                        <span class="branch-footer-label d-block">Customer Name</span>
+                        <span class="branch-footer-text" style="font-weight: 600;">@Model.CustomerName</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="branch-footer-label d-block">Contact Phone</span>
+                        <span class="branch-footer-text">@Model.CustomerPhone</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="branch-footer-label d-block">Delivery Address / Type</span>
+                        <span class="branch-footer-text">@Model.CustomerAddress</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="branch-footer-label d-block">Order Date</span>
+                        <span class="branch-footer-text">@Model.OrderDate.ToString("MMMM dd, yyyy - hh:mm tt")</span>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Notes))
+                    {
+                        <div class="mb-4">
+                            <span class="branch-footer-label d-block">Special Instruction</span>
+                            <span class="text-gold-color" style="font-size: 0.9rem; font-style: italic;">"@Model.Notes"</span>
+                        </div>
+                    }
+
+                    <hr class="border-secondary my-4" />
+                    
+                    <h5 class="font-cinzel text-gold-color mb-3">Order Items</h5>
+                    <ul class="list-unstyled mb-4">
+                        @foreach (var item in Model.Items)
+                        {
+                            <li class="d-flex justify-content-between text-light small mb-2">
+                                <span>@item.ProductName <strong>x @item.Quantity</strong></span>
+                                <span class="font-cinzel">₹@item.TotalPrice.ToString("F2")</span>
+                            </li>
+                        }
+                    </ul>
+
+                    <hr class="border-secondary my-3" />
+                    <div class="d-flex justify-content-between pt-2">
+                        <h5 class="font-cinzel text-gold-color mb-0">Total Paid/COD:</h5>
+                        <h5 class="font-cinzel text-gold-color mb-0">₹@Model.TotalAmount.ToString("F2")</h5>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>

@@ -1,0 +1,181 @@
+@model List<viva_Bakes.Models.Order>
+@{
+    ViewData["Title"] = "Admin Backoffice Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 admin-sidebar d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pb-3" style="border-bottom: var(--border-gold);">
+                    <h5 class="font-cinzel text-gold-color mb-0" style="letter-spacing:1px;">@(ViewBag.StoreName ?? "VIVA BAKES")</h5>
+                    <span class="admin-sidebar-subtitle">@ViewBag.BranchLocation — Admin</span>
+                </div>
+                
+                <nav class="d-flex flex-column gap-1">
+                    <a class="admin-sidebar-link active" asp-controller="Admin" asp-action="Dashboard">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Orders">
+                        <i class="bi bi-bag-check-fill"></i>Orders
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Products">
+                        <i class="bi bi-egg-fried"></i>Products
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Categories">
+                        <i class="bi bi-tags-fill"></i>Categories
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="About">
+                        <i class="bi bi-info-circle-fill"></i>Store About
+                    </a>
+                </nav>
+            </div>
+            
+            <a class="btn btn-outline-danger w-100 mt-4 border-0 text-start admin-sidebar-link" asp-controller="Admin" asp-action="Logout" style="background:rgba(231,76,60,0.05); color:#e74c3c;">
+                <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+            </a>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="col-md-9 col-lg-10 p-5" style="background-color: var(--bg-dark); min-height: calc(100vh - 75px);">
+
+            @await Html.PartialAsync("_AdminBranchBar")
+            
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                <div>
+        <h2 class="font-cinzel text-light mb-1">Dashboard</h2>
+    <span class="admin-page-subtitle">Orders and sales for this shop only. Use <strong>Store About</strong> to update your public address and store name.</span>
+                </div>
+                <div class="admin-page-subtitle small">
+                    <i class="bi bi-clock-fill text-gold-color me-2"></i>@DateTime.Now.ToString("MMMM dd, yyyy")
+                </div>
+            </div>
+
+            <!-- Metrics Summary Grid -->
+            <div class="row g-4 mb-5">
+                
+                <div class="col-md-3">
+                    <div class="admin-card-metric">
+                        <span class="admin-metric-label">Total Sales (Completed)</span>
+                        <div class="admin-metric-value mt-2">₹@ViewBag.TotalSales.ToString("F2")</div>
+                        <span class="admin-metric-note text-success"><i class="bi bi-graph-up-arrow me-1"></i>Lifetime Sales</span>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="admin-card-metric">
+                        <span class="admin-metric-label">Total Bakes Orders</span>
+                        <div class="admin-metric-value mt-2">@ViewBag.TotalOrders</div>
+                        <span class="text-gold-color small"><i class="bi bi-receipt me-1"></i>All Orders</span>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="admin-card-metric position-relative">
+                        <span class="admin-metric-label">Pending Orders</span>
+                        <div class="admin-metric-value mt-2 text-warning">@ViewBag.PendingOrders</div>
+                        @if (ViewBag.PendingOrders > 0)
+                        {
+                            <span class="position-absolute top-0 end-0 m-4 badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill"></i> Action Required</span>
+                        }
+                        else
+                        {
+                            <span class="admin-metric-note">All caught up!</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="admin-card-metric">
+                        <span class="admin-metric-label">Active Menu Items</span>
+                        <div class="admin-metric-value mt-2">@ViewBag.TotalProducts</div>
+                        <span class="admin-metric-note">Manageable Products</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Recent Orders Section -->
+            <div class="card bg-card border-gold mb-5">
+                <div class="card-header border-0 bg-transparent py-4 px-4 d-flex justify-content-between align-items-center">
+                    <h4 class="font-cinzel text-gold-color m-0">Recent Client Orders</h4>
+                    <a class="btn btn-outline-gold py-1 px-3" asp-controller="Admin" asp-action="Orders">View All Orders</a>
+                </div>
+                <div class="card-body p-0">
+                    
+                    @if (Model == null || Model.Count == 0)
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox text-gold-color" style="font-size: 2.5rem;"></i>
+                            <h5 class="font-cinzel text-light mt-3">No orders placed yet</h5>
+                            <p class="admin-page-subtitle">Place orders via the customer portal to test real-time updates.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table admin-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Order Date</th>
+                                        <th>Total Paid</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model)
+                                    {
+                                        <tr>
+                                            <td class="font-cinzel text-light"><strong>@order.Id</strong></td>
+                                            <td class="text-light">
+                                                <div>@order.CustomerName</div>
+                                                <span class="text-muted small">@order.CustomerPhone</span>
+                                            </td>
+                                            <td class="text-muted">@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td class="text-gold-color font-cinzel"><strong>₹@order.TotalAmount.ToString("F2")</strong></td>
+                                            <td>
+                                                @if (order.Status.ToLower() == "pending")
+                                                {
+                                                    <span class="badge-pending">Pending</span>
+                                                }
+                                                else if (order.Status.ToLower() == "confirmed")
+                                                {
+                                                    <span class="badge-confirmed">Confirmed</span>
+                                                }
+                                                else if (order.Status.ToLower() == "preparing" || order.Status.ToLower() == "ready")
+                                                {
+                                                    <span class="badge-completed">Baking / Ready</span>
+                                                }
+                                                else if (order.Status.ToLower() == "completed")
+                                                {
+                                                    <span class="badge-completed" style="background:rgba(46, 204, 113, 0.2); color:#2ecc71;">Completed</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge-cancelled">Cancelled</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a class="btn btn-outline-gold btn-sm py-1 px-3 font-cinzel" asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@order.Id">
+                                                    <i class="bi bi-reply-all me-1"></i>View & Reply
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

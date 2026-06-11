@@ -1,0 +1,151 @@
+@using viva_Bakes.Models
+@model List<Product>
+@{
+    ViewData["Title"] = "Gourmet Menu";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var currentCategory = ViewBag.CurrentCategory as string;
+    var searchQuery = ViewBag.SearchQuery as string;
+}
+
+<!-- Menu Banner -->
+<section class="py-5 text-center" style="background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url('https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover; border-bottom: var(--border-gold);">
+    <div class="container py-4">
+        <span class="text-gold-color font-cinzel" style="letter-spacing: 4px; font-size: 0.9rem; font-weight: 600;">Baked With Premium Love</span>
+        <h1 class="font-cinzel text-light mt-2" style="font-size: 3rem; letter-spacing: 2px;">Our Gourmet Menu</h1>
+        <div class="mx-auto mt-3" style="width: 60px; height: 2px; background: var(--gold-gradient);"></div>
+    </div>
+</section>
+
+<!-- Menu Content Section -->
+<section class="py-5" style="background-color: var(--bg-dark); min-height: 500px;">
+    <div class="container">
+
+        <!-- Product search -->
+        <div class="product-search-panel mx-auto mb-5 p-4" style="max-width: 720px; background: var(--bg-card); border: var(--border-gold); border-radius: 12px;">
+            <h3 class="font-cinzel text-gold-color text-center mb-3" style="font-size: 1.25rem;">
+                <i class="bi bi-search me-2"></i>Search &amp; order
+            </h3>
+            <form method="get" asp-controller="Home" asp-action="Menu" class="d-flex flex-column flex-sm-row gap-2">
+                @if (!string.IsNullOrEmpty(currentCategory))
+                {
+                    <input type="hidden" name="category" value="@currentCategory" />
+                }
+                <input type="search" name="q" class="form-control admin-form-input flex-grow-1" placeholder="Type product name — cake, bread, croissant..." value="@searchQuery" />
+                <button type="submit" class="btn btn-gold font-cinzel px-4 flex-shrink-0">
+                    <i class="bi bi-search me-1"></i>Search
+                </button>
+            </form>
+            @if (!string.IsNullOrWhiteSpace(searchQuery))
+            {
+                <p class="text-center text-light small mb-0 mt-3">
+                    Showing results for <strong class="text-gold-color">"@searchQuery"</strong>
+                    <a class="ms-2 text-muted" asp-controller="Home" asp-action="Menu" asp-route-category="@currentCategory">Clear</a>
+                </p>
+            }
+        </div>
+        
+        <!-- Category Filtering Tab Pills -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-5">
+            <a class="btn @(string.IsNullOrEmpty(currentCategory) ? "btn-gold" : "btn-outline-gold") font-cinzel px-4 py-2" 
+               asp-controller="Home" asp-action="Menu" asp-route-q="@searchQuery">
+                <i class="bi bi-grid-fill me-2"></i>All Collections
+            </a>
+            @foreach (var cat in categories)
+            {
+                <a class="btn @(currentCategory == cat.Id ? "btn-gold" : "btn-outline-gold") font-cinzel px-4 py-2" 
+                   asp-controller="Home" asp-action="Menu" asp-route-category="@cat.Id" asp-route-q="@searchQuery">
+                    <i class="bi bi-tag-fill me-2"></i>@cat.Name
+                </a>
+            }
+        </div>
+
+        <!-- Products Grid -->
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="text-center py-5" style="border: var(--border-gold); background: var(--bg-card); border-radius: 8px;">
+                <i class="bi bi-inbox text-gold-color" style="font-size: 3rem;"></i>
+                <h3 class="font-cinzel text-light mt-3">No Items Found</h3>
+                @if (!string.IsNullOrWhiteSpace(searchQuery))
+                {
+                    <p class="text-muted">No products match "<strong class="text-light">@searchQuery</strong>". Try another name or browse all items.</p>
+                }
+                else
+                {
+                    <p class="text-muted">We currently don't have items in this category. Check back soon!</p>
+                }
+                <a class="btn btn-gold mt-3" asp-controller="Home" asp-action="Menu">Show All Items</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var prod in Model)
+                {
+                    <div class="col-xl-4 col-lg-6 col-md-6">
+                        <div class="premium-card">
+                            <div class="card-img-wrapper">
+                                <img src="@prod.GetDisplayImageUrl()" alt="@prod.Name" />
+                            </div>
+                            <div class="premium-card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="category-badge">@categories.FirstOrDefault(c => c.Id == prod.CategoryId)?.Name</span>
+                                    @if (prod.IsFeatured)
+                                    {
+                                        <span class="badge" style="background: rgba(212,175,55,0.15); color: var(--primary-gold); border: 1px solid rgba(212,175,55,0.3); font-size: 0.7rem; font-family: 'Cinzel', serif;">Chef Special</span>
+                                    }
+                                </div>
+                                <h4 class="premium-card-title">@prod.Name</h4>
+                                <p class="premium-card-desc">@prod.Description</p>
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                                    <span class="premium-card-price">₹@prod.Price.ToString("F2")</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="input-group" style="width: 90px; border: var(--border-gold); border-radius: 4px; overflow: hidden;">
+                                            <button class="btn btn-sm btn-dark text-gold-color py-1 px-2 border-0" type="button" onclick="adjustMenuQty('@prod.Id', -1)"><i class="bi bi-dash"></i></button>
+                                            <input type="text" class="form-control form-control-sm text-center bg-dark text-light border-0 py-1" id="qty-@prod.Id" value="1" readonly style="font-weight: 600;" />
+                                            <button class="btn btn-sm btn-dark text-gold-color py-1 px-2 border-0" type="button" onclick="adjustMenuQty('@prod.Id', 1)"><i class="bi bi-plus"></i></button>
+                                        </div>
+                                        <button class="btn btn-gold py-2 px-3" onclick="addMenuToCart('@prod.Id', '@prod.Name', @prod.Price, '@prod.GetDisplayImageUrl()')">
+                                            <i class="bi bi-cart-plus-fill"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function adjustMenuQty(id, delta) {
+            const input = document.getElementById('qty-' + id);
+            if (input) {
+                let val = parseInt(input.value) || 1;
+                val += delta;
+                if (val < 1) val = 1;
+                if (val > 10) val = 10; // Max order qty per item
+                input.value = val;
+            }
+        }
+
+        function addMenuToCart(id, name, price, img) {
+            const input = document.getElementById('qty-' + id);
+            const qty = input ? parseInt(input.value) : 1;
+            
+            CartManager.addToCart({
+                productId: id,
+                productName: name,
+                price: price,
+                imageUrl: img,
+                quantity: qty
+            });
+            
+            // Reset qty input back to 1
+            if (input) input.value = 1;
+        }
+    </script>
+}

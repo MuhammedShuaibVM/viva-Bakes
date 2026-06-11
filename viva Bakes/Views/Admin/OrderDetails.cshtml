@@ -1,0 +1,187 @@
+@model viva_Bakes.Models.Order
+@{
+    ViewData["Title"] = "Order Details Backoffice";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 admin-sidebar d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pb-3" style="border-bottom: var(--border-gold);">
+                    <h5 class="font-cinzel text-gold-color mb-0" style="letter-spacing:1px;">@(ViewBag.StoreName ?? "VIVA BAKES")</h5>
+                    <span class="admin-sidebar-subtitle">@ViewBag.BranchLocation — Admin</span>
+                </div>
+                
+                <nav class="d-flex flex-column gap-1">
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Dashboard">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a class="admin-sidebar-link active" asp-controller="Admin" asp-action="Orders">
+                        <i class="bi bi-bag-check-fill"></i>Orders
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Products">
+                        <i class="bi bi-egg-fried"></i>Products
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Categories">
+                        <i class="bi bi-tags-fill"></i>Categories
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="About">
+                        <i class="bi bi-info-circle-fill"></i>Store About
+                    </a>
+                </nav>
+            </div>
+            
+            <a class="btn btn-outline-danger w-100 mt-4 border-0 text-start admin-sidebar-link" asp-controller="Admin" asp-action="Logout" style="background:rgba(231,76,60,0.05); color:#e74c3c;">
+                <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+            </a>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="col-md-9 col-lg-10 p-5" style="background-color: var(--bg-dark); min-height: calc(100vh - 75px);">
+
+            @await Html.PartialAsync("_AdminBranchBar")
+            
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success bg-dark text-success border-success mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                </div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                <div>
+                    <h2 class="font-cinzel text-light mb-1">Process Order: @Model.Id</h2>
+                    <span class="text-muted">Review details and send live status updates to the customer.</span>
+                </div>
+                <a class="btn btn-outline-gold py-2 px-3 font-cinzel" asp-controller="Admin" asp-action="Orders">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Orders
+                </a>
+            </div>
+
+            <div class="row g-4">
+                
+                <!-- Left Column: Details & Items Invoice -->
+                <div class="col-lg-7">
+                    
+                    <!-- Customer detail card -->
+                    <div class="p-4 mb-4" style="background: var(--bg-card); border: var(--border-gold); border-radius: 8px;">
+                        <h4 class="font-cinzel text-gold-color mb-3"><i class="bi bi-person-fill me-2"></i>Client Details</h4>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <span class="text-muted small d-block">Client Name</span>
+                                <span class="text-light" style="font-weight: 600;">@Model.CustomerName</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted small d-block">Contact Phone</span>
+                                <span class="text-light">@Model.CustomerPhone</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted small d-block">Email Address</span>
+                                <span class="text-light">@(string.IsNullOrEmpty(Model.CustomerEmail) ? "Not Provided" : Model.CustomerEmail)</span>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted small d-block">Order Placed Date</span>
+                                <span class="text-light">@Model.OrderDate.ToString("yyyy-MM-dd hh:mm tt")</span>
+                            </div>
+                            <div class="col-12">
+                                <span class="text-muted small d-block">Delivery / Pick up Address</span>
+                                <span class="text-gold-color">@Model.CustomerAddress</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Notes))
+                            {
+                                <div class="col-12 p-3 rounded" style="background: rgba(255,255,255,0.02); border-left: 3px solid var(--primary-gold);">
+                                    <span class="text-muted small d-block">Baking Instructions:</span>
+                                    <span class="text-light italic-style" style="font-style: italic;">"@Model.Notes"</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Items Box -->
+                    <div class="card bg-card border-gold">
+                        <div class="card-header bg-transparent border-0 py-3 px-4">
+                            <h4 class="font-cinzel text-gold-color m-0">Basket Recipe Invoice</h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table admin-table mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Product Recipe</th>
+                                            <th>Qty</th>
+                                            <th>Price</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model.Items)
+                                        {
+                                            <tr>
+                                                <td class="text-light font-cinzel"><strong>@item.ProductName</strong></td>
+                                                <td class="text-light">@item.Quantity</td>
+                                                <td class="text-muted">₹@item.UnitPrice.ToString("F2")</td>
+                                                <td class="text-gold-color font-cinzel text-end"><strong>₹@item.TotalPrice.ToString("F2")</strong></td>
+                                            </tr>
+                                        }
+                                        <tr style="background: rgba(0,0,0,0.2);">
+                                            <td colspan="3" class="text-muted text-end font-cinzel">Grand Total:</td>
+                                            <td class="text-gold-color font-cinzel text-end fs-5"><strong>₹@Model.TotalAmount.ToString("F2")</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Reply / Update Status Form -->
+                <div class="col-lg-5">
+                    <div class="p-4" style="background: var(--bg-card); border: var(--border-gold); border-radius: 8px; box-shadow: var(--gold-glow);">
+                        <h4 class="font-cinzel text-gold-color mb-4 text-center"><i class="bi bi-chat-left-dots-fill me-2"></i>Send Client Update</h4>
+                        
+                        <form method="POST" asp-controller="Admin" asp-action="ReplyToOrder">
+                            <input type="hidden" name="id" value="@Model.Id" />
+
+                            <div class="mb-3">
+                                <label for="status" class="form-label admin-form-label">Order Process Status</label>
+                                <select class="form-select admin-form-input" id="status" name="status">
+                                    <option value="Pending" selected="@(Model.Status == "Pending")">Pending / Received</option>
+                                    <option value="Confirmed" selected="@(Model.Status == "Confirmed")">Order Confirmed</option>
+                                    <option value="Preparing" selected="@(Model.Status == "Preparing")">In The Oven (Baking)</option>
+                                    <option value="Completed" selected="@(Model.Status == "Completed" || Model.Status == "Ready")">Sent / Ready for pickup</option>
+                                    <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancel Order</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="adminReply" class="form-label admin-form-label">Direct Message Update</label>
+                                <textarea class="form-control admin-form-input" id="adminReply" name="adminReply" rows="5" required placeholder="Type a message update... e.g. 'Your royal truffles are beautifully glazed with gold and are boxed up. Driver is leaving now!'">@Model.AdminReply</textarea>
+                                <span class="text-muted small d-block mt-2">The client's tracker page automatically displays this text within 20 seconds of submission!</span>
+                            </div>
+
+                            <button type="submit" class="btn btn-gold w-100 py-3 font-cinzel">
+                                <i class="bi bi-reply-all-fill me-2"></i>Broadcast Update
+                            </button>
+                        </form>
+
+                        <div class="mt-4 p-3 rounded bg-dark border-secondary text-center" style="border: 1px solid rgba(255,255,255,0.05) !important;">
+                            <span class="text-muted small"><i class="bi bi-eye-fill text-gold-color me-1"></i> Customer Status Link:</span>
+                            <div class="mt-2">
+                                <a class="btn btn-sm btn-outline-gold px-3 font-cinzel text-truncate w-100" asp-controller="Home" asp-action="OrderConfirmation" asp-route-id="@Model.Id" target="_blank">
+                                    <i class="bi bi-box-arrow-up-right me-1"></i>Open Client Tracker
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

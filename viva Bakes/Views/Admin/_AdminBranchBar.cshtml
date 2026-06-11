@@ -1,0 +1,73 @@
+@if (!string.IsNullOrEmpty(ViewBag.BranchSlug as string))
+{
+    var productSearch = ViewBag.SearchQuery as string ?? string.Empty;
+    var orderSearch = ViewBag.OrderSearchQuery as string ?? string.Empty;
+    var branchPhone = ViewBag.BranchPhone as string ?? string.Empty;
+    var branchAddress = ViewBag.BranchAddress as string ?? string.Empty;
+    var branchLocation = ViewBag.BranchLocation as string ?? string.Empty;
+
+    <div class="p-3 mb-4 rounded admin-search-panel" style="background: rgba(212, 175, 55, 0.08); border: var(--border-gold);">
+        <div class="mb-3">
+            <span class="admin-contact-label d-block mb-1">You are managing</span>
+            <h6 class="font-cinzel text-gold-color mb-3" style="font-size: 1.15rem;">@(ViewBag.StoreName ?? ViewBag.BranchName)</h6>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <span class="admin-contact-label d-block mb-1">
+                        <i class="bi bi-geo-alt-fill text-gold-color me-1"></i>Shop address
+                    </span>
+                    <p class="admin-contact-value mb-0">@branchAddress</p>
+                    @if (!string.IsNullOrWhiteSpace(branchLocation))
+                    {
+                        <p class="admin-contact-value-secondary mb-0 mt-1">@branchLocation, Kerala</p>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <span class="admin-contact-label d-block mb-1">
+                        <i class="bi bi-telephone-fill text-gold-color me-1"></i>Shop phone
+                    </span>
+                    @if (!string.IsNullOrWhiteSpace(branchPhone))
+                    {
+                        <p class="admin-contact-value mb-0">
+                            <a href="tel:@branchPhone" class="admin-contact-link">@branchPhone</a>
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="admin-contact-value-secondary mb-0">Add phone in Store About</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-2 align-items-stretch">
+            <div class="col-lg-6">
+                <form method="get" asp-controller="Admin" asp-action="Products" class="h-100">
+                    <label class="admin-contact-label d-block mb-1"><i class="bi bi-search me-1"></i>Search products</label>
+                    <div class="input-group">
+                        <input type="search" name="q" class="form-control admin-form-input" placeholder="Product name, e.g. croissant, cake..." value="@productSearch" />
+                        <button type="submit" class="btn btn-gold">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-6">
+                <form method="get" asp-controller="Admin" asp-action="Orders" class="h-100">
+                    <label class="admin-contact-label d-block mb-1"><i class="bi bi-receipt me-1"></i>Search orders</label>
+                    <div class="input-group">
+                        <input type="search" name="q" class="form-control admin-form-input" placeholder="Order ID, customer, phone..." value="@orderSearch" />
+                        <button type="submit" class="btn btn-outline-gold">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <p class="admin-contact-value-secondary mb-0 mt-2">
+            <a class="admin-contact-link text-decoration-none" asp-controller="Home" asp-action="Menu" asp-route-branch="@ViewBag.BranchSlug" target="_blank">
+                <i class="bi bi-box-arrow-up-right me-1"></i>Open customer menu to search &amp; order
+            </a>
+        </p>
+    </div>
+}

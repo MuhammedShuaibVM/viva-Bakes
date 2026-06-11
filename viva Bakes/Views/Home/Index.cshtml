@@ -1,0 +1,177 @@
+@using viva_Bakes.Models
+@{
+    ViewData["Title"] = "Luxurious Bakeshop";
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var featured = ViewBag.FeaturedProducts as List<Product> ?? new List<Product>();
+    var about = ViewBag.About as AboutDetails ?? new AboutDetails();
+}
+
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)), url('@about.GetDisplayHeroImageUrl()') no-repeat center center/cover;">
+    <div class="container position-relative" style="z-index: 5;">
+        <span class="hero-subtitle">@about.StoreName</span>
+        <h1 class="hero-title font-cinzel">Crafting Golden<br/><span class="gold-text">Artisanal Delights</span></h1>
+        <p class="hero-desc font-montserrat">@about.Description</p>
+        <div class="d-flex justify-content-center gap-3">
+            <a class="btn btn-gold px-4 py-3" asp-controller="Home" asp-action="Menu">
+                <i class="bi bi-journal-richtext me-2"></i>Explore Menu
+            </a>
+            <a class="btn btn-outline-gold px-4 py-3" href="#about-us">
+                <i class="bi bi-stars me-2"></i>Our Story
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Circles Section -->
+<section class="py-5" style="background-color: var(--bg-dark);">
+    <div class="container text-center">
+        <h2 class="font-cinzel text-gold-color mb-2" style="letter-spacing: 2px;">Browse Our Collections</h2>
+        <div class="mx-auto" style="width: 60px; height: 2px; background: var(--gold-gradient); margin-bottom: 50px;"></div>
+        
+        <div class="row justify-content-center g-4">
+            @foreach (var cat in categories)
+            {
+                <div class="col-lg-2 col-md-4 col-6">
+                    <a asp-controller="Home" asp-action="Menu" asp-route-category="@cat.Id" style="text-decoration: none;">
+                        <div class="category-circle-card">
+                            <div class="category-circle-wrapper">
+                                <img src="@cat.GetDisplayImageUrl()" alt="@cat.Name" />
+                            </div>
+                            <h5 class="category-circle-title mt-2">@cat.Name</h5>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Featured Chef Creations -->
+<section class="py-5" style="background-color: var(--bg-deep); border-top: var(--border-gold); border-bottom: var(--border-gold);">
+    <div class="container">
+        <div class="text-center mb-4">
+            <span class="text-gold-color font-cinzel" style="letter-spacing: 3px; font-size: 0.9rem; font-weight: 600;">Chef's Special Selection</span>
+            <h2 class="font-cinzel mt-2" style="letter-spacing: 2px;">Signature Masterpieces</h2>
+            <div class="mx-auto" style="width: 80px; height: 2px; background: var(--gold-gradient); margin-top: 15px;"></div>
+        </div>
+
+        <form method="get" asp-controller="Home" asp-action="Menu" class="row justify-content-center mb-5 g-2" role="search">
+            <div class="col-lg-7 col-md-9">
+                <div class="input-group product-search-panel p-1" style="border-radius: 8px;">
+                    <input type="search" name="q" class="form-control admin-form-input border-0" placeholder="Search products to order — cake, bread, pastry..." aria-label="Search products" />
+                    <button type="submit" class="btn btn-gold font-cinzel px-4">
+                        <i class="bi bi-search me-1"></i>Search
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            @foreach (var prod in featured)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="premium-card">
+                        <div class="card-img-wrapper">
+                            <img src="@prod.GetDisplayImageUrl()" alt="@prod.Name" />
+                        </div>
+                        <div class="premium-card-body">
+                            <span class="category-badge">Chef Recommended</span>
+                            <h4 class="premium-card-title">@prod.Name</h4>
+                            <p class="premium-card-desc">@prod.Description</p>
+                            <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                                <span class="premium-card-price">₹@prod.Price.ToString("F2")</span>
+                                <button class="btn btn-outline-gold py-2 px-3" onclick="addFeaturedToCart('@prod.Id', '@prod.Name', @prod.Price, '@prod.GetDisplayImageUrl()')">
+                                    <i class="bi bi-plus-circle me-2"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center mt-5">
+            <a class="btn btn-gold px-4 py-3" asp-controller="Home" asp-action="Menu">
+                <i class="bi bi-arrow-right-circle me-2"></i>View Entire Gourmet Menu
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About Us Story Section -->
+<section class="about-section" id="about-us">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <div class="about-img-box">
+                    <img src="@about.GetDisplayStoryImageUrl()" alt="Baking with passion" class="about-img" />
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <span class="text-gold-color font-cinzel" style="letter-spacing: 4px; font-weight: 600; font-size: 0.95rem;">THE VIVA LEGACY</span>
+                <h2 class="font-cinzel mt-2 mb-4" style="font-size: 2.5rem; letter-spacing: 2px;">@about.Title</h2>
+                <p class="lead text-light mb-4" style="line-height: 1.8; font-weight: 300;">@about.Description</p>
+                <p class="text-light mb-5" style="line-height: 1.8;">@about.Story</p>
+                
+                <div class="row g-4 pt-3" style="border-top: var(--border-gold);">
+                    <div class="col-sm-6 mb-3 mb-sm-0">
+                        <span class="contact-section-label"><i class="bi bi-clock-fill me-1"></i>Opening hours</span>
+                        <p class="about-block-text mb-0">@about.Hours</p>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="contact-section-label"><i class="bi bi-geo-alt-fill me-1"></i>Shop address</span>
+                        <p class="about-block-text mb-2">@about.Address</p>
+                        <span class="contact-section-label"><i class="bi bi-telephone-fill me-1"></i>Phone</span>
+                        <p class="about-block-text mb-0">
+                            <a href="tel:@about.Phone" class="text-white text-decoration-none">@about.Phone</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Us Details Section -->
+<section class="py-5" id="contact-us" style="background-color: var(--bg-dark);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="font-cinzel text-gold-color" style="letter-spacing: 2px;">Get in Touch</h2>
+            <div class="mx-auto" style="width: 50px; height: 2px; background: var(--gold-gradient); margin-top: 15px;"></div>
+        </div>
+        
+        <div class="row justify-content-center g-4">
+            <div class="col-lg-4 col-md-6 text-center">
+                <div class="py-4 px-3 h-100" style="background: var(--bg-card); border: var(--border-gold); border-radius: 8px;">
+                    <i class="bi bi-telephone-outbound text-gold-color" style="font-size: 2rem;"></i>
+                    <h4 class="font-cinzel mt-3 text-light">Phone</h4>
+                    <p class="contact-card-text mt-2">Call this shop to pre-order or ask about today’s menu.</p>
+                    <a href="tel:@about.Phone" class="btn btn-outline-gold mt-3 font-cinzel">@about.Phone</a>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6 text-center">
+                <div class="py-4 px-3 h-100" style="background: var(--bg-card); border: var(--border-gold); border-radius: 8px;">
+                    <i class="bi bi-envelope-open text-gold-color" style="font-size: 2rem;"></i>
+                    <h4 class="font-cinzel mt-3 text-light">Email</h4>
+                    <p class="contact-card-text mt-2">Email us for bulk orders, events, or special cake requests.</p>
+                    <a href="mailto:@about.Email" class="btn btn-outline-gold mt-3 font-cinzel" style="text-transform: none;">@about.Email</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function addFeaturedToCart(id, name, price, img) {
+            CartManager.addToCart({
+                productId: id,
+                productName: name,
+                price: price,
+                imageUrl: img,
+                quantity: 1
+            });
+        }
+    </script>
+}

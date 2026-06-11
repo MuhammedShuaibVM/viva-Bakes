@@ -1,0 +1,58 @@
+@model IReadOnlyCollection<viva_Bakes.Models.BranchInfo>
+@{
+    ViewData["Title"] = "Choose Your Branch";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="py-5 branch-picker-section" style="min-height: 85vh; background: var(--bg-deep);">
+    <div class="container py-4">
+        <div class="text-center mb-5">
+            <div class="logo-container mx-auto mb-4" style="width: 100px; height: 100px;">
+                <img src="/images/logo.jpg" alt="Viva Bakes" class="logo-cropped" style="width: 100px; height: 100px;" />
+            </div>
+            <h1 class="font-cinzel gold-text mb-3" style="letter-spacing: 3px;">VIVA BAKES</h1>
+            <h2 class="font-cinzel text-light mb-3" style="font-size: 1.5rem; letter-spacing: 1px;">Choose your shop</h2>
+            <p class="branch-picker-intro mb-2">
+                Tap the bakery near you. You will open that shop’s website — menu, prices, and phone number for that location only.
+            </p>
+            <p class="branch-picker-intro branch-picker-intro-secondary mb-0">
+                Our four Kerala branches do not share the same menu or orders. Staff manage each shop separately in admin.
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            @foreach (var branch in Model)
+            {
+                <div class="col-md-6 col-lg-5 col-xl-4">
+                    <a asp-controller="Home" asp-action="Index" asp-route-branch="@branch.Slug" class="branch-card-link text-decoration-none">
+                        <article class="branch-card h-100 p-4 d-flex flex-column">
+                            <div class="d-flex align-items-start justify-content-between mb-3">
+                                <div>
+                                    <h2 class="font-cinzel text-light mb-1" style="font-size: 1.35rem;">@branch.DisplayName</h2>
+                                    <span class="badge rounded-pill" style="background: rgba(212,175,55,0.15); color: var(--primary-gold); font-weight: 500;">
+                                        @branch.LocationLabel, Kerala
+                                    </span>
+                                </div>
+                                <i class="bi bi-arrow-right-circle text-gold-color fs-4 flex-shrink-0 ms-2"></i>
+                            </div>
+
+                            <div class="mt-auto">
+                                <p class="text-muted small mb-2">
+                                    <span class="text-gold-color fw-semibold d-block mb-1">Shop address</span>
+                                    @branch.DefaultAddress
+                                </p>
+                                <p class="text-muted small mb-3">
+                                    <span class="text-gold-color fw-semibold d-block mb-1">Phone</span>
+                                    <i class="bi bi-telephone-fill text-gold-color me-1"></i>@branch.DefaultPhone
+                                </p>
+                                <span class="btn btn-gold btn-sm w-100 font-cinzel py-2">
+                                    Visit this shop <i class="bi bi-chevron-right ms-1"></i>
+                                </span>
+                            </div>
+                        </article>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</section>

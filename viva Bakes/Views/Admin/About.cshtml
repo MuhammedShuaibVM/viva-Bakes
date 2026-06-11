@@ -1,0 +1,147 @@
+@model viva_Bakes.Models.AboutDetails
+@{
+    ViewData["Title"] = "Manage Store About & Details";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 admin-sidebar d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pb-3" style="border-bottom: var(--border-gold);">
+                    <h5 class="font-cinzel text-gold-color mb-0" style="letter-spacing:1px;">@(ViewBag.StoreName ?? "VIVA BAKES")</h5>
+                    <span class="admin-sidebar-subtitle">@ViewBag.BranchLocation — Admin</span>
+                </div>
+                
+                <nav class="d-flex flex-column gap-1">
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Dashboard">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Orders">
+                        <i class="bi bi-bag-check-fill"></i>Orders
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Products">
+                        <i class="bi bi-egg-fried"></i>Products
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Categories">
+                        <i class="bi bi-tags-fill"></i>Categories
+                    </a>
+                    <a class="admin-sidebar-link active" asp-controller="Admin" asp-action="About">
+                        <i class="bi bi-info-circle-fill"></i>Store About
+                    </a>
+                </nav>
+            </div>
+            
+            <a class="btn btn-outline-danger w-100 mt-4 border-0 text-start admin-sidebar-link" asp-controller="Admin" asp-action="Logout" style="background:rgba(231,76,60,0.05); color:#e74c3c;">
+                <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+            </a>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="col-md-9 col-lg-10 p-5" style="background-color: var(--bg-dark); min-height: calc(100vh - 75px);">
+
+            @await Html.PartialAsync("_AdminBranchBar")
+            
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success bg-dark text-success border-success mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                </div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                <div>
+                    <h2 class="font-cinzel text-light mb-1">Manage Store About</h2>
+                    <span class="text-muted">Update how customers see this shop online — store name, address, hours, and story on your branch website.</span>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="p-4" style="background: var(--bg-card); border: var(--border-gold); border-radius: 10px;">
+                        
+                        <form method="POST" asp-controller="Admin" asp-action="SaveAbout" asp-route-branch="@ViewBag.BranchSlug" enctype="multipart/form-data">
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="HeroImageUrl" />
+                            <input type="hidden" asp-for="StoryImageUrl" />
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label asp-for="StoreName" class="form-label admin-form-label">Store Brand Name *</label>
+                                    <input type="text" class="form-control admin-form-input" asp-for="StoreName" required placeholder="e.g. Viva Bakes & Cafe" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Title" class="form-label admin-form-label">Hero Banner Subtitle *</label>
+                                    <input type="text" class="form-control admin-form-input" asp-for="Title" required placeholder="e.g. Baked With Gold & Love" />
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Description" class="form-label admin-form-label">Bakeshop Intro Description *</label>
+                                <textarea class="form-control admin-form-input" asp-for="Description" rows="2" required placeholder="A short welcoming statement displayed in the top hero portion of the website."></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Story" class="form-label admin-form-label">Our Baking Story *</label>
+                                <textarea class="form-control admin-form-input" asp-for="Story" rows="5" required placeholder="The rich historical background of your passion for artisanal baking."></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Hours" class="form-label admin-form-label">Baking / Working Hours *</label>
+                                    <input type="text" class="form-control admin-form-input" asp-for="Hours" required placeholder="e.g. Monday - Sunday: 7:00 AM - 9:00 PM" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Address" class="form-label admin-form-label">Full shop address (shown to customers) *</label>
+                                    <input type="text" class="form-control admin-form-input" asp-for="Address" required placeholder="e.g. Main Road, Thattungal, Thrissur, Kerala" />
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label asp-for="Phone" class="form-label admin-form-label">Contact Concierge Phone *</label>
+                                    <input type="text" class="form-control admin-form-input" asp-for="Phone" required placeholder="e.g. +1 (555) 777-BAKE" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label asp-for="Email" class="form-label admin-form-label">Official Inquiries Email *</label>
+                                    <input type="email" class="form-control admin-form-input" asp-for="Email" required placeholder="e.g. concierge@vivabakes.com" />
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label admin-form-label">Home Hero Image File Upload (Optional)</label>
+                                <div class="mb-2 d-flex align-items-center gap-3">
+                                    <img src="@Model.GetDisplayHeroImageUrl()" alt="Preview" class="rounded border border-secondary img-fluid" style="max-height: 120px; object-fit: cover;" />
+                                    <span class="text-muted small">Current active Home image</span>
+                                </div>
+                                <input type="file" class="form-control admin-form-input" id="heroImageFile" name="heroImageFile" accept="image/*" />
+                                <span class="text-muted small d-block mt-1">Select an image to set as the Home Hero background image. If left empty, current image will be kept.</span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label admin-form-label">Our Story Image File Upload (Optional)</label>
+                                <div class="mb-2 d-flex align-items-center gap-3">
+                                    <img src="@Model.GetDisplayStoryImageUrl()" alt="Preview" class="rounded border border-secondary img-fluid" style="max-height: 120px; object-fit: cover;" />
+                                    <span class="text-muted small">Current Story image</span>
+                                </div>
+                                <input type="file" class="form-control admin-form-input" id="storyImageFile" name="storyImageFile" accept="image/*" />
+                                <span class="text-muted small d-block mt-1">Select an image to set as the story background image. If left empty, current image will be kept.</span>
+                            </div>
+
+                            <div class="d-flex justify-content-end pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.05);">
+                                <button type="submit" class="btn btn-gold py-2 px-5 font-cinzel">
+                                    <i class="bi bi-save-fill me-2"></i>Update Store Details & Image
+                                </button>
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,166 @@
+@model List<viva_Bakes.Models.Order>
+@{
+    ViewData["Title"] = "Manage Customer Orders";
+    var currentStatus = ViewBag.CurrentStatus as string;
+}
+
+<div class="container-fluid">
+    <div class="row">
+        
+        <!-- Sidebar Navigation -->
+        <div class="col-md-3 col-lg-2 admin-sidebar d-flex flex-column justify-content-between">
+            <div>
+                <div class="text-center mb-4 pb-3" style="border-bottom: var(--border-gold);">
+                    <h5 class="font-cinzel text-gold-color mb-0" style="letter-spacing:1px;">@(ViewBag.StoreName ?? "VIVA BAKES")</h5>
+                    <span class="admin-sidebar-subtitle">@ViewBag.BranchLocation — Admin</span>
+                </div>
+                
+                <nav class="d-flex flex-column gap-1">
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Dashboard">
+                        <i class="bi bi-speedometer2"></i>Dashboard
+                    </a>
+                    <a class="admin-sidebar-link active" asp-controller="Admin" asp-action="Orders">
+                        <i class="bi bi-bag-check-fill"></i>Orders
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Products">
+                        <i class="bi bi-egg-fried"></i>Products
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="Categories">
+                        <i class="bi bi-tags-fill"></i>Categories
+                    </a>
+                    <a class="admin-sidebar-link" asp-controller="Admin" asp-action="About">
+                        <i class="bi bi-info-circle-fill"></i>Store About
+                    </a>
+                </nav>
+            </div>
+            
+            <a class="btn btn-outline-danger w-100 mt-4 border-0 text-start admin-sidebar-link" asp-controller="Admin" asp-action="Logout" style="background:rgba(231,76,60,0.05); color:#e74c3c;">
+                <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+            </a>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="col-md-9 col-lg-10 p-5" style="background-color: var(--bg-dark); min-height: calc(100vh - 75px);">
+
+            @await Html.PartialAsync("_AdminBranchBar")
+            
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success bg-dark text-success border-success mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                </div>
+            }
+
+            @{
+                var orderSearch = ViewBag.OrderSearchQuery as string;
+            }
+            @if (!string.IsNullOrWhiteSpace(orderSearch))
+            {
+                <div class="alert alert-dark border border-secondary text-light mb-4 py-2">
+                    <i class="bi bi-search text-gold-color me-2"></i>
+                    Showing <strong>@Model.Count</strong> order(s) matching "<strong class="text-gold-color">@orderSearch</strong>".
+                    <a asp-controller="Admin" asp-action="Orders" asp-route-status="@ViewBag.CurrentStatus" class="ms-2 text-muted small">Clear search</a>
+                </div>
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                <div>
+                    <h2 class="font-cinzel text-light mb-1">Customer Order Operations</h2>
+                    <span class="text-muted">Monitor orders, process deliveries, and update customer status. Use the search bar above to find orders.</span>
+                </div>
+            </div>
+
+            <!-- Status Filtering Pills -->
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-gold" : "btn-outline-gold")" asp-controller="Admin" asp-action="Orders" asp-route-q="@orderSearch">All Orders</a>
+                <a class="btn btn-sm @(currentStatus == "Pending" ? "btn-gold" : "btn-outline-gold")" asp-controller="Admin" asp-action="Orders" asp-route-status="Pending" asp-route-q="@orderSearch">Pending</a>
+                <a class="btn btn-sm @(currentStatus == "Confirmed" ? "btn-gold" : "btn-outline-gold")" asp-controller="Admin" asp-action="Orders" asp-route-status="Confirmed" asp-route-q="@orderSearch">Confirmed</a>
+                <a class="btn btn-sm @(currentStatus == "Preparing" ? "btn-gold" : "btn-outline-gold")" asp-controller="Admin" asp-action="Orders" asp-route-status="Preparing" asp-route-q="@orderSearch">Preparing</a>
+                <a class="btn btn-sm @(currentStatus == "Completed" ? "btn-gold" : "btn-outline-gold")" asp-controller="Admin" asp-action="Orders" asp-route-status="Completed" asp-route-q="@orderSearch">Completed</a>
+                <a class="btn btn-sm @(currentStatus == "Cancelled" ? "btn-gold" : "btn-outline-gold")" asp-controller="Admin" asp-action="Orders" asp-route-status="Cancelled" asp-route-q="@orderSearch">Cancelled</a>
+            </div>
+
+            <!-- Orders Table -->
+            <div class="card bg-card border-gold">
+                <div class="card-body p-0">
+                    
+                    @if (Model == null || Model.Count == 0)
+                    {
+                        <div class="text-center py-5">
+                            <i class="bi bi-inbox text-gold-color" style="font-size: 3rem;"></i>
+                            <h4 class="font-cinzel text-light mt-3">No orders found</h4>
+                            <p class="text-muted">No orders match the selected status category.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table admin-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Order Date</th>
+                                        <th>Address / Delivery</th>
+                                        <th>Total Paid</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model)
+                                    {
+                                        <tr>
+                                            <td class="font-cinzel text-light"><strong>@order.Id</strong></td>
+                                            <td class="text-light">
+                                                <div>@order.CustomerName</div>
+                                                <span class="text-muted small">@order.CustomerPhone</span>
+                                            </td>
+                                            <td class="text-muted small">@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td class="text-muted small text-truncate" style="max-width: 220px;">@order.CustomerAddress</td>
+                                            <td class="text-gold-color font-cinzel"><strong>₹@order.TotalAmount.ToString("F2")</strong></td>
+                                            <td>
+                                                @if (order.Status.ToLower() == "pending")
+                                                {
+                                                    <span class="badge-pending">Pending</span>
+                                                }
+                                                else if (order.Status.ToLower() == "confirmed")
+                                                {
+                                                    <span class="badge-confirmed">Confirmed</span>
+                                                }
+                                                else if (order.Status.ToLower() == "preparing" || order.Status.ToLower() == "ready")
+                                                {
+                                                    <span class="badge-completed">Baking / Ready</span>
+                                                }
+                                                else if (order.Status.ToLower() == "completed")
+                                                {
+                                                    <span class="badge-completed" style="background:rgba(46, 204, 113, 0.2); color:#2ecc71;">Completed</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge-cancelled">Cancelled</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a class="btn btn-outline-gold btn-sm py-1 px-3 font-cinzel" asp-controller="Admin" asp-action="OrderDetails" asp-route-id="@order.Id">
+                                                    <i class="bi bi-reply-all-fill me-1"></i>Open & Reply
+                                                </a>
+                                                <form asp-controller="Admin" asp-action="CancelOrder" method="post" style="display:inline;">
+                                                    <input type="hidden" name="id" value="@order.Id" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-3 font-cinzel ms-2">Cancel</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
